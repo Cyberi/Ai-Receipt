@@ -1,0 +1,22 @@
+# secrets and local config
+.env
+.env.*
+!.env.example
+config.js
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# generated / local output
+screenshots/
+*.log
+.DS_Store
+tmp/

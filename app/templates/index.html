@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#163B35">
+  <meta name="color-scheme" content="light">
+  <title>AI Receipt & Invoice Review Desk</title>
+  <link rel="preload" href="{{ url_for('static', path='fonts/Vazirmatn-FD-Regular.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{{ url_for('static', path='fonts/Vazirmatn-FD-Bold.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="{{ url_for('static', path='favicon.svg') }}" type="image/svg+xml">
+  <link rel="stylesheet" href="{{ url_for('static', path='css/styles.css') }}?v={{ asset_v }}">
+  <script type="module" src="{{ url_for('static', path='js/app.js') }}?v={{ asset_v }}"></script>
+</head>
+<body data-state="boot" data-tab="info">
+<svg width="0" height="0" class="sprite" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-logo" viewBox="0 0 24 24"><path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15M8.5 10h7M8.5 12.5h7M8.5 15h4"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V5M12 5L8 9M12 5l4 4M5 16v2.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V16"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12M10 11v5M14 11v5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4l9 16H3L12 4zM12 10v4.5M12 17.2v.1"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 11v5M12 8v.1"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-pdf" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h6"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 10h16M4 15h16M10 5v14"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path d="M9 9h10v11H9zM5 15V4h10"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+    <symbol id="i-newdoc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7zM14 3v5h5M13 12v6M10 15h6"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><path d="M8 15a4 4 0 1 1 0-8 4 4 0 0 1 0 8zM11 11h9M17 11v3M20 11v2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2"/></symbol>
+  </defs>
+</svg>
+<a class="skip-link" href="#main">رفتن به محتوای اصلی</a>
+<header class="topbar">
+  <div class="brand"><svg class="icon brand-mark" aria-hidden="true"><use href="#i-logo"/></svg><span class="brand-name">میز بازبینی فاکتور</span></div>
+  <div class="topbar-end"><span class="model-tag ident" id="model-tag" dir="ltr" hidden></span><button type="button" class="btn btn-onbar" id="btn-new" hidden><svg class="icon" aria-hidden="true"><use href="#i-newdoc"/></svg><span>سند جدید</span></button></div>
+</header>
+<main id="main" class="main">
+  <section class="intake" id="view-empty" aria-labelledby="intake-title" hidden>
+    <div class="dropzone" id="dropzone">
+      <i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i>
+      <svg class="icon dropzone-icon" aria-hidden="true"><use href="#i-upload"/></svg>
+      <h1 class="dropzone-title" id="intake-title"><span class="pointer-only">تصویر فاکتور را اینجا رها کنید</span><span class="touch-only">تصویر فاکتور را انتخاب کنید</span></h1>
+      <p class="dropzone-sub"><span class="pointer-only">یا از دستگاه انتخاب کنید، یا با Ctrl+V تصویر را بچسبانید.</span><span class="touch-only">از گالری انتخاب کنید یا از سند عکس بگیرید.</span></p>
+      <button type="button" class="btn btn-primary btn-lg" id="btn-choose"><svg class="icon" aria-hidden="true"><use href="#i-upload"/></svg><span>انتخاب تصویر</span></button>
+      <p class="dropzone-spec" id="spec-line">JPG، PNG یا WebP</p>
+    </div>
+    <p class="privacy-note" id="privacy-note"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span>برای خواندن اطلاعات، تصویر به سرویس OpenRouter ارسال و با مدل <bdi dir="ltr" class="ident" id="privacy-model">—</bdi> پردازش می‌شود. تصویر روی سرور ذخیره نمی‌شود.</span></p>
+    <p class="reads">خوانده می‌شود: شماره و تاریخ، فروشنده و خریدار، ردیف‌های جدول، جمع‌ها، تخفیف، مالیات و مبلغ قابل پرداخت.</p>
+  </section>
+  <section class="intake" id="view-setup" aria-labelledby="setup-title" hidden>
+    <div class="setup" role="alert">
+      <svg class="icon setup-icon" aria-hidden="true"><use href="#i-key"/></svg>
+      <h1 class="setup-title" id="setup-title">کلید OpenRouter روی سرور تنظیم نشده است</h1>
+      <p>استخراج اطلاعات بدون کلید ممکن نیست. کلید فقط روی سرور نگهداری می‌شود و هیچ‌وقت به مرورگر نمی‌رسد.</p>
+      <ol class="setup-steps"><li>فایل <bdi dir="ltr" class="ident">.env.example</bdi> را با نام <bdi dir="ltr" class="ident">.env</bdi> کپی کنید.</li><li>مقدار <bdi dir="ltr" class="ident">OPENROUTER_API_KEY</bdi> را با کلید خودتان پر کنید.</li><li>سرور را دوباره اجرا کنید و «بررسی دوباره» را بزنید.</li></ol>
+      <pre class="code" dir="ltr" tabindex="0">OPENROUTER_API_KEY=sk-or-...
+OPENROUTER_MODEL=google/gemini-2.5-flash</pre>
+      <button type="button" class="btn btn-secondary" id="btn-recheck"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg><span>بررسی دوباره</span></button>
+    </div>
+  </section>
+  <div class="workspace" id="workspace" hidden>
+    <div class="tabs" role="tablist" aria-label="نمایش"><button type="button" role="tab" class="tab" id="tab-info" aria-controls="review-pane" aria-selected="true">اطلاعات</button><button type="button" role="tab" class="tab" id="tab-doc" aria-controls="doc-pane" aria-selected="false">سند</button></div>
+    <aside class="doc-pane" id="doc-pane" aria-label="تصویر سند">
+      <div class="doc-toolbar"><span class="doc-name" id="doc-name"></span><div class="doc-zoom" role="group" aria-label="بزرگ‌نمایی">
+        <button type="button" class="icon-btn" id="zoom-out" aria-label="کوچک‌نمایی"><svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg></button><output class="zoom-level" id="zoom-level" aria-live="off">100%</output>
+        <button type="button" class="icon-btn" id="zoom-in" aria-label="بزرگ‌نمایی"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button><button type="button" class="icon-btn" id="zoom-fit" aria-label="متناسب با عرض"><svg class="icon" aria-hidden="true"><use href="#i-fit"/></svg></button>
+      </div></div>
+      <div class="doc-scroll" id="doc-scroll" tabindex="0" aria-label="پیش‌نمایش سند؛ با کلیدهای جهت‌دار حرکت کنید"><div class="paper" id="paper"><i class="corner tl"></i><i class="corner tr"></i><i class="corner bl"></i><i class="corner br"></i><img id="doc-img" alt="تصویر سند بارگذاری‌شده" decoding="async"></div></div>
+    </aside>
+    <section class="review-pane" id="review-pane" aria-label="اطلاعات استخراج‌شده"><div class="review-inner">
+      <div class="processing" id="panel-processing" hidden><span class="spinner" aria-hidden="true"></span><div class="processing-text"><p class="processing-title" role="status">در حال خواندن اطلاعات سند…</p><p class="processing-sub"><span id="elapsed">0</span> ثانیه گذشته است</p></div><button type="button" class="btn btn-secondary" id="btn-cancel">انصراف</button></div>
+      <div class="failure" id="panel-failure" role="alert" hidden><svg class="icon failure-icon" aria-hidden="true"><use href="#i-alert"/></svg><div class="failure-body"><p class="failure-title" id="failure-title"></p><p class="failure-hint" id="failure-hint"></p><div class="failure-actions"><button type="button" class="btn btn-primary" id="btn-retry"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg><span>تلاش دوباره</span></button><button type="button" class="btn btn-secondary" id="btn-other">انتخاب تصویر دیگر</button></div></div></div>
+      <div class="review" id="panel-review" hidden>
+        <div class="statusline" id="statusline" data-tone="warn" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><p id="status-text"></p><button type="button" class="issues-toggle" id="issues-toggle" aria-expanded="false" aria-controls="issues-list" hidden><span id="issues-count"></span><svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg></button></div>
+        <ul class="issues-list" id="issues-list" hidden></ul>
+        <form id="invoice-form" novalidate autocomplete="off">
+          <h2 class="sec-title">مشخصات سند</h2>
+          <div class="meta">
+            <div class="field f-number"><label for="f-invoice_number">شماره صورتحساب</label><input id="f-invoice_number" data-field="invoice_number" dir="auto" inputmode="text"></div>
+            <div class="field f-date"><label for="f-date">تاریخ</label><input id="f-date" data-field="date" dir="ltr" inputmode="text" placeholder="1403/07/21"></div>
+            <div class="field f-currency"><label for="f-currency">واحد پول</label><select id="f-currency" data-field="currency"><option value="">مشخص نشده</option><option value="IRT">تومان</option><option value="IRR">ریال</option></select><p class="hint" id="currency-hint" hidden>برای مودیان لازم است.</p></div>
+            <div class="field f-vendor"><label for="f-vendor">فروشنده</label><input id="f-vendor" data-field="vendor" dir="auto"></div>
+            <div class="field f-buyer"><label for="f-buyer">خریدار</label><input id="f-buyer" data-field="buyer" dir="auto"></div>
+          </div>
+          <h2 class="sec-title" id="items-title">اقلام <span class="count" id="items-count"></span></h2>
+          <div class="ledger" id="ledger" role="table" aria-labelledby="items-title">
+            <div class="ledger-head" role="row"><span role="columnheader" class="c-g"><span class="sr-only">ردیف</span></span><span role="columnheader" class="c-code">کد</span><span role="columnheader" class="c-desc">شرح</span><span role="columnheader" class="c-qty">تعداد</span><span role="columnheader" class="c-unit">واحد</span><span role="columnheader" class="c-price">قیمت واحد</span><span role="columnheader" class="c-total">جمع ردیف</span><span role="columnheader" class="c-del"><span class="sr-only">حذف</span></span></div>
+            <div class="ledger-body" id="ledger-body" role="rowgroup"></div>
+          </div>
+          <div class="ledger-foot"><button type="button" class="btn btn-quiet" id="btn-add-row"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg><span>افزودن ردیف</span></button><p class="empty-rows" id="empty-rows" hidden>هیچ ردیفی استخراج نشد. ردیف‌ها را دستی اضافه کنید.</p></div>
+          <h2 class="sec-title">جمع‌ها و تطبیق</h2>
+          <div class="settle">
+            <div class="recon" role="table" aria-label="جمع‌های سند و مقدار محاسبه‌شده">
+              <div class="recon-head" role="row"><span role="columnheader" class="r-label"><span class="sr-only">عنوان</span></span><span role="columnheader" class="r-doc">روی سند</span><span role="columnheader" class="r-calc">محاسبه‌شده</span></div>
+              <div class="recon-row" role="row"><label role="rowheader" class="r-label" for="f-items_sum">جمع اقلام</label><span class="r-doc" role="cell"><input id="f-items_sum" data-field="items_sum" data-kind="money" dir="ltr" inputmode="decimal"></span><output class="r-calc" role="cell" id="calc-items_sum"></output></div>
+              <div class="recon-row" role="row"><label role="rowheader" class="r-label" for="f-discount">تخفیف</label><span class="r-doc" role="cell"><input id="f-discount" data-field="discount" data-kind="money" dir="ltr" inputmode="decimal"></span><span class="r-calc" role="cell"></span></div>
+              <div class="recon-row" role="row"><label role="rowheader" class="r-label" for="f-tax_rate">نرخ مالیات (٪)</label><span class="r-doc" role="cell"><input id="f-tax_rate" data-field="tax_rate" data-kind="rate" dir="ltr" inputmode="decimal"></span><span class="r-calc" role="cell"></span></div>
+              <div class="recon-row" role="row"><label role="rowheader" class="r-label" for="f-tax">مالیات و عوارض</label><span class="r-doc" role="cell"><input id="f-tax" data-field="tax" data-kind="money" dir="ltr" inputmode="decimal"></span><output class="r-calc" role="cell" id="calc-tax"></output></div>
+              <div class="recon-row" role="row"><label role="rowheader" class="r-label" for="f-prepayment">پیش‌پرداخت</label><span class="r-doc" role="cell"><input id="f-prepayment" data-field="prepayment" data-kind="money" dir="ltr" inputmode="decimal"></span><span class="r-calc" role="cell"></span></div>
+              <div class="recon-row recon-pay" role="row"><label role="rowheader" class="r-label" for="f-payable">مبلغ قابل پرداخت</label><span class="r-doc" role="cell"><input id="f-payable" data-field="payable" data-kind="money" dir="ltr" inputmode="decimal"></span><output class="r-calc" role="cell" id="calc-payable"></output></div>
+              <ul class="recon-notes" id="recon-notes"></ul>
+            </div>
+            <div class="seal-block"><div class="seal" id="seal" data-seal="ready" role="img" aria-label=""><svg class="icon seal-icon" aria-hidden="true"><use href="#i-check"/></svg><span class="seal-label" id="seal-label"></span><span class="seal-sub" id="seal-sub"></span></div><p class="seal-note">تأیید بازبینی فقط نشان می‌دهد اطلاعات را با سند مقایسه کرده‌اید؛ ثبت رسمی صورتحساب یا امضای دیجیتال نیست.</p></div>
+          </div>
+        </form>
+      </div>
+    </div></section>
+  </div>
+</main>
+<footer class="actionbar" id="actionbar" hidden>
+  <p class="actionbar-status" id="actionbar-status"></p>
+  <div class="actionbar-actions"><div class="menu-wrap">
+    <button type="button" class="btn btn-secondary" id="btn-export" aria-haspopup="menu" aria-expanded="false" aria-controls="export-menu"><svg class="icon" aria-hidden="true"><use href="#i-pdf"/></svg><span>دریافت خروجی</span><svg class="icon chev" aria-hidden="true"><use href="#i-chevron"/></svg></button>
+    <div class="menu" id="export-menu" role="menu" aria-label="نوع خروجی" hidden>
+      <button type="button" role="menuitem" class="menu-item" data-export="pdf"><svg class="icon" aria-hidden="true"><use href="#i-pdf"/></svg><span class="menu-text"><b>فایل PDF</b><small>برگه قابل چاپ با همه ردیف‌ها و جمع‌ها</small></span></button>
+      <button type="button" role="menuitem" class="menu-item" data-export="csv"><svg class="icon" aria-hidden="true"><use href="#i-table"/></svg><span class="menu-text"><b>CSV اقلام</b><small>برای باز کردن در Excel</small></span></button>
+      <button type="button" role="menuitem" class="menu-item" data-export="moadian"><svg class="icon" aria-hidden="true"><use href="#i-table"/></svg><span class="menu-text"><b>CSV کمکی مودیان</b><small>مبالغ به ریال؛ برای تطبیق دستی، نه فایل رسمی</small></span></button>
+      <button type="button" role="menuitem" class="menu-item" data-export="tsv"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span class="menu-text"><b>کپی برای Excel</b><small>جدول را کپی کنید و در سلول بچسبانید</small></span></button>
+    </div>
+  </div><button type="button" class="btn btn-primary" id="btn-confirm"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg><span id="btn-confirm-label">تأیید بازبینی</span></button></div>
+</footer>
+<div class="toasts" id="toasts" role="status" aria-live="polite" aria-atomic="false"></div>
+<dialog class="dialog" id="dlg-confirm" aria-labelledby="dlg-confirm-title"><form method="dialog"><h2 id="dlg-confirm-title">تأیید با موارد باز؟</h2><p id="dlg-confirm-text"></p><div class="dialog-actions"><button type="submit" class="btn btn-secondary" value="cancel">برگشت به بازبینی</button><button type="submit" class="btn btn-primary" value="ok">با همین موارد تأیید شود</button></div></form></dialog>
+<dialog class="dialog" id="dlg-new" aria-labelledby="dlg-new-title"><form method="dialog"><h2 id="dlg-new-title">شروع سند جدید؟</h2><p>تغییراتی که در این سند داده‌اید ذخیره نشده و با شروع سند جدید پاک می‌شود. اگر خروجی لازم دارید، پیش از ادامه آن را دریافت کنید.</p><div class="dialog-actions"><button type="submit" class="btn btn-secondary" value="cancel">ماندن در این سند</button><button type="submit" class="btn btn-danger" value="ok">پاک کردن و ادامه</button></div></form></dialog>
+<input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" hidden>
+</body>
+</html>

@@ -1,0 +1,35 @@
+[project]
+name = "ai-receipt"
+version = "2.0.0"
+description = "Invoice and receipt extraction desk for Persian documents (FastAPI + OpenRouter vision models)."
+readme = "README.md"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q -ra"
+asyncio_mode = "auto"
+markers = ["live: calls the real OpenRouter API (opt-in, needs OPENROUTER_API_KEY)"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["docs"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "RUF"]
+ignore = [
+  "RUF001", "RUF002", "RUF003",  # Persian text contains look-alike characters by design
+  "S101",                         # asserts are fine in tests
+  "B008",                         # FastAPI's File(...) default
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S", "E501"]
+# dev scripts: sample data lines and localhost-only urlopen calls
+"tools/*" = ["E501", "S", "B", "RUF"]
+"app/services/extraction.py" = ["E501"]
+"app/services/pdf.py" = ["E501"]
+"app/services/calculations.py" = ["E501"]
+"app/main.py" = ["E501"]
